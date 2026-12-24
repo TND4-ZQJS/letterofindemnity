@@ -1,0 +1,1288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CI Pro Universe | Magic Filler</title>
+    <link rel="stylesheet" href="css-fillerpages.css">
+    <link rel="stylesheet" href="css-subpages.css">  
+    
+<style>
+/* ============================================================
+   FILLER WORKSPACE COMPONENT STYLES
+   ============================================================ */
+.section{background:#fbfbfd;border:1px solid #eee;padding:14px;border-radius:10px;margin:12px 0}
+  .section h2{margin:0 0 10px 0;font-size:1.05rem}
+  label{display:block;margin:8px 0;font-size:0.95rem}
+  input[type=text],input[type=email],input[type=number],input[type=tel],select,textarea{
+    width:100%;padding:10px;border-radius:10px;border:1px solid #ddd;margin-top:6px;font-size:1rem;background:#fff
+  }
+  .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}
+  .muted{color:var(--muted);font-size:0.85rem}
+button {background: var(--accent);color: #fff;border: 0;padding: 10px 16px;border-radius: 10px;cursor: pointer;font-weight: 500;font-size: 0.95rem;transition: background 0.15s;}
+button:hover {background: #0077ed;}
+button.secondary { background: #999; }
+button.ghost { background: transparent; border: 1px solid var(--line); color: #333; }
+button.ghost:hover { background: rgba(0,0,0,0.02); }
+.actions { display: flex; gap: 12px; align-items: center; }
+
+
+  /* Nominee grid */
+  .nominee-grid{display:grid;grid-template-columns:1fr;gap:12px}
+  .nominee{background:#fff;padding:12px;border-radius:10px;border:1px solid #eee;position:relative}
+  .nominee h3{margin:0 0 8px 0;font-size:1.0rem;display:flex;align-items:center;justify-content:space-between}
+  .nominee .remove-btn{background:transparent;border:1px solid var(--line);color:#333;border-radius:8px;padding:6px 10px;font-size:0.9rem}
+  .nominee .remove-btn:hover{border-color:#d0d0d7}
+
+  /* Generate PDF Page */
+  .action-center {max-width: 800px;margin: 40px auto;padding: 0 20px;box-sizing: border-box;}
+  .pdf-grid {display: flex;flex-direction: column;gap: 12px;}
+  .doc-row {display: flex;align-items: center;justify-content: space-between;background: #ffffff;padding: 16px;border-radius: 14px;border: 1px solid #d2d2d7box-sizing: border-box;}
+  .doc-info {display: flex;flex-direction: column;}
+  .doc-title {font-size: 15px; color: #1d1d1f;}
+  .doc-sub {font-size: 12px; color: #86868b;}
+
+ /* Generate PDF Button Styles - Fixed Font & Padding matching Parent */
+.btn-primary,
+.btn-secondary {font-family: inherit;font-size: 1rem;padding: 10px 18px;border-radius: 18px;font-weight: 500;cursor: pointer;box-sizing: border-box;}
+.btn-primary {background: #0071e3;color: #fff;border: none; }
+.btn-secondary {background: #f5f5f7;color: #0071e3;border: none;margin-right: 4px; }
+.btn-secondary:focus {outline: none;background: #f5f5f7;color: #0071e3;}
+.btn-secondary:hover {background: #ebebed;}
+.btn-secondary:active {background: #e8e8ed;transition: 0.1s;}
+.reset-container {text-align: center;margin-top: 40px;padding-top: 20px;border-top: 1px solid #d2d2d7;}
+.btn-reset {font-family: inherit;font-size: 1rem;background: none; color: #ff3b30; border: 1px solid #ff3b30; padding: 12px 24px; border-radius: 22px; font-weight: 600; cursor: pointer; transition: 0.2s; width: 100%; max-width: 300px; }
+
+/* MOBILE ALIGNMENT FIX */
+@media (max-width: 600px) {
+  .doc-row {flex-direction: column;align-items: flex-start;gap: 15px;}
+  .actions {width: 100%;display: flex;justify-content: space-between;}
+  .actions button {flex: 1;text-align: center;}
+}    
+
+  /* Signature preview tiles */
+  .sig-preview{
+    width:100%; height:150px; border:1px dashed #bbb; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; background:#fff; cursor:pointer; position:relative;
+  }
+  .sig-preview img{ max-width:100%; max-height:100%; object-fit:contain; }
+  .sig-preview span{ color:#999; }
+
+  /* Signature Modal */
+  .sig-modal{ display:none; position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:1000; }
+  .sig-modal .box{
+    width:min(560px, 92vw); background:#fff; margin:6vh auto; padding:14px; border-radius:12px;
+    box-shadow:0 18px 50px rgba(0,0,0,.25)
+  }
+  .sig-modal h3{ margin:0 0 8px 0; }
+  /* NOTE: canvas is responsive via CSS; internal pixels are set in JS for crispness */
+  #sigCanvas{ width:100%; height:220px; background:#fff; border:1px solid #ddd; border-radius:10px; touch-action:none }
+  .sig-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:10px; }
+
+   .btn-set-today {
+  margin-left: 8px;
+  padding: 4px 10px !important;
+  font-size: 0.75rem !important;
+  height: auto !important;
+  border-color: var(--accent) !important;
+  color: var(--accent) !important;
+  background: transparent;
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 6px;
+} 
+  /* Save indicator */
+  #saveStatus{
+    position:fixed; bottom:12px; right:12px; background:var(--accent); color:#fff;
+    padding:6px 10px; border-radius:8px; font-size:0.85rem; opacity:0; transition:opacity .25s;
+  }
+
+  @media (max-width:900px){ .header-grid{grid-template-columns:1fr} .onetime-charge-options{grid-column: 1 / -1;} }
+  @media (max-width:720px){ .policy-grid{grid-template-columns:1fr} .card-digit{width:60px} }
+</style>
+
+</head>
+<body>
+
+    <!-- Global Navigation Header -->
+    <header class="navbar">
+        <div class="nav-container">
+            <span class="logo" onclick="window.location.href='dashboard.html'">CI Pro Universe</span>
+
+            <!-- JavaScript Mobile Opener Hook -->
+            <div class="menu-toggle" onclick="toggleMobileMenu()" aria-label="Toggle menu">
+                <span></span><span></span><span></span>
+            </div>
+
+            <nav class="nav-menu" id="navMenu">
+                <a href="dashboard.html" class="nav-item">Operational Hub</a>
+                <a href="cipro-experience.html" class="nav-item">CI Pro Experience</a>
+                <a href="eposbuddy.html" class="nav-item">EPOS Buddy</a>
+                <a href="magicfiller.html" class="nav-item active">Magic Filler</a>
+            </nav>
+        </div>
+    </header>
+
+            <div class="back-navigation-container">
+    <a href="#" id="backToMainLink" class="back-link" aria-label="Go back to previous page" role="button">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+        </svg>
+        <span>Back</span>
+    </a>
+</div>
+        
+
+    <main class="container">
+
+      <section class="hero" style="padding-top: 0px; padding-bottom: 20px; text-align: left;">
+            <span class="badge">Nomination Form</span>
+        </section>
+
+        <div class="step-indicator" id="stepIndicator">
+    <div class="step active"><span class="step-num">1</span>Policy</div>
+    <div class="step"><span class="step-num">2</span>Person</div>        
+    <div class="step"><span class="step-num">3</span>Nominee</div>
+    <div class="step"><span class="step-num">4</span>Sign</div>
+    <div class="step"><span class="step-num">5</span>Generate</div>        
+  </div>  
+        
+   <!-- STEP 1: Policy -->
+    <div class="wizard-step active">     
+   <section class="section" id="sectionA">
+    <h2>Policy Details</h2>
+
+    <div class="row">
+    <label style="flex:1">Policy No.
+      <input id="Nom_PolicyNumber" type="text" placeholder="Enter Policy No.">
+    </label>
+    </div>
+   </section>
+
+    </div> <!-- (END) STEP 1: Policy -->    
+
+  <!-- STEP 2: Person -->
+  <div class="wizard-step">       
+    <section class="section">
+    <h2>Insured Details</h2>    
+        
+    <div class="row">
+    <label>Proposed Life Insured / Insured
+      <input id="Nom_InsuredName" type="text" placeholder="Enter name">
+    </label>
+    </div>
+
+      <section class="section">
+      <label style="flex:1">Marital Status</label>
+      <div class="row">
+      <label class="inline"><input name="MaritalStatus" id="Nom_MaritalStatus_Single" type="radio">Single</label>
+      <label class="inline"><input name="MaritalStatus" id="Nom_MaritalStatus_Married" type="radio">Married</label>
+      <label class="inline"><input name="MaritalStatus" id="Nom_MaritalStatus_Widowed" type="radio">Widowed</label>
+      <label class="inline"><input name="MaritalStatus" id="Nom_MaritalStatus_Divorced" type="radio">Divorced</label>
+    </div>
+      </section>
+
+      <section class="section">
+      <label style="flex:1">Religion</label>
+      <div class="row">
+      <label class="inline"><input name="Religion" id="Nom_Religion_Muslim" type="radio">Muslim</label>
+      <label class="inline"><input name="Religion" id="Nom_Religion_NonMuslim" type="radio">Non-Muslim</label>
+    </div>
+      </section>
+    </section>
+
+  <section class="section">
+  <h2>Policy Owner Details</h2>
+
+  <div class="row">
+      <label>
+      <input type="checkbox" id="same_as_insured"> Policyowner is same as Insured
+      </label>
+    </div>
+    
+  <div class="row">
+    <label style="flex:1">Policy Owner
+    <input id="Nom_Nominee_PolicyOwner_Name" type="text" placeholder="Enter name">
+  </label>
+  </div>
+    <div class="row">
+    <label style="flex:1">NIRC/Passport No.
+      <input id="Nom_Nominee_PolicyOwner_NRIC" type="text" placeholder="Enter NIRC/Passport no.">
+    </label>
+  </div>  
+  </section>
+
+ <section class="section">
+  <h2>Witness Details</h2>
+  <div class="row">
+    <label style="flex:1">Witness
+    <input id="Nom_Nominee_Witness_Name" type="text" placeholder="Enter name">
+  </label>
+  </div>
+  <div class="row">
+    <label style="flex:1">NIRC/Passport No.
+      <input id="Nom_Nominee_Witness_NIRC" type="text" placeholder="Enter NIRC/Passpor no.">
+    </label>
+    <label style="flex:1">Mobile
+      <input id="Nom_Nominee_Witness_Mobile" type="text" placeholder="Enter mobile no.">
+    </label>
+  </div>         
+ </section>
+
+  <section class="section">    
+   <h2>Trustee Details</h2>
+  <div class="row">
+    <label style="flex:1">Trustee's Name
+    <input id="Nom_Nominee_Trustee_Name" type="text" placeholder="Enter name">
+  </label>
+  </div>
+    <div class="row">
+    <label style="flex:1">NIRC/Passport No.
+      <input id="Nom_Nominee_Trustee_NIRC" type="text" placeholder="Enter no.">
+    </label>
+  </div>     
+  </section>    
+
+  </div><!-- (END) STEP 2: Person -->
+        
+  <!-- STEP 3: Nominee -->
+<div class="wizard-step">      
+    <div id="nomineesContainer" class="nominee-grid"></div>
+    <div class="row">
+      <button id="addNominee">+ Add Another Nominee</button>
+      <small class="muted">Up to 5 Nominees</small>
+    </div>
+
+</div><!-- (END) STEP 3: Nominee -->  
+
+<!-- STEP 4: Sign -->
+<div class="wizard-step">         
+<section class="section">
+
+  <!-- SECTION: Signature Details (Date/Place) -->
+    <h3>Signature Details</h3>
+    <div class="row">
+      <label style="flex:1">Signed at (State)
+        <select id="Nom_Nominee_SignState" class="persist">
+          <option value="">-- Select State --</option>
+          <!-- Same label set used in your reference -->
+          <option>SELANGOR</option><option>K.LUMPUR</option><option>MELAKA</option><option>JOHOR</option>
+          <option>N.SEMBILAN</option><option>PENANG</option><option>PERAK</option><option>SABAH</option>
+          <option>SARAWAK</option><option>KELANTAN</option><option>PERLIS</option><option>T'GANU</option>
+          <option>PAHANG</option><option>KEDAH</option>
+        </select>
+      </label>
+    </div>
+    <div class="row">
+      <label style="flex:1">Day
+        <select id="Nom_Nominee_SignDay" class="persist">
+          <option value="">-- Day (DD) --</option>
+          <option>01</option><option>02</option><option>03</option><option>04</option>
+          <option>05</option><option>06</option><option>07</option><option>08</option>
+          <option>09</option><option>10</option><option>11</option><option>12</option>
+          <option>13</option><option>14</option><option>15</option><option>16</option>
+          <option>17</option><option>18</option><option>19</option><option>20</option>
+          <option>21</option><option>22</option><option>23</option><option>24</option>
+          <option>25</option><option>26</option><option>27</option><option>28</option>
+          <option>29</option><option>30</option><option>31</option>
+        </select>
+      </label>
+      <label style="flex:1">Month
+        <select id="Nom_Nominee_SignMonth" class="persist">
+          <option value="">-- Month --</option>
+          <option>JANUARY</option><option>FEBRUARY</option><option>MARCH</option><option>APRIL</option>
+          <option>MAY</option><option>JUNE</option><option>JULY</option><option>AUGUST</option>
+          <option>SEPTEMBER</option><option>OCTOBER</option><option>NOVEMBER</option><option>DECEMBER</option>
+        </select>
+      </label>
+      <label style="flex:1">Year
+        <select id="Nom_Nominee_SignYear" class="persist">
+          <option value="">-- Year (YYYY) --</option>
+          <option>2025</option><option>2026</option>
+        </select>
+      </label>
+    </div>
+
+        <div class="row">
+  <button type="button" class="btn-set-today ghost" onclick="setSignedDateToday()">Today</button>
+</div>
+  </section>
+
+  <!-- SECTION: Owner/Policyowner Signature -->
+  <section class="section" data-sig-role="owner" data-sig-title="Sign: Policy Owner">
+  <h3>Policy Owner Signature</h3>
+
+   <div class="row">
+  <label style="flex:1">Name: 
+    <span id="Nom_Sign_PO_Name_Display" style="font-weight: 600;">-</span>
+  </label>
+</div>     
+
+  <!-- Tap-to-sign previews (Owner) -->
+  <div class="sig-preview" data-sig-preview>
+      <span>Tap to Sign (Policy Owner)</span>
+    </div>
+    <div class="row">
+      <button class="secondary" type="button" data-sig-clear>Clear Signature</button>
+    </div>
+      
+  </section>
+
+    <!-- SECTION: Witness Signature -->
+  <section class="section" data-sig-role="witness" data-sig-title="Sign: Witness">
+  <h3>Witness Signature</h3>
+
+    <div class="row">
+  <label style="flex:1">Name: 
+    <span id="Nom_Sign_Witness_Name_Display" style="font-weight: 600;">-</span>
+  </label>
+</div>      
+    <div class="sig-preview" data-sig-preview>
+      <span>Tap to Sign (Witness)</span>
+    </div>  
+    <div class="row">
+      <button class="secondary" type="button" data-sig-clear>Clear Signature</button>
+    </div>
+      
+  </section>
+
+     <!-- SECTION: Trustee Signature -->
+  <section class="section" data-sig-role="trustee" data-sig-title="Sign: Trustee">
+  <h3>Trustee Signature</h3>
+
+  <div class="row">
+  <label style="flex:1">Name: 
+    <span id="Nom_Sign_Trustee_Name_Display" style="font-weight: 600;">-</span>
+  </label>
+</div>    
+
+<div class="sig-preview" data-sig-preview>
+      <span>Tap to Sign (Trustee)</span>
+    </div>  
+    <div class="row">
+      <button class="secondary" type="button" data-sig-clear>Clear Signature</button>
+    </div>
+  </section>
+    
+</div> <!-- (END) STEP 4: Sign -->  
+
+<div class="wizard-step"><!-- Step 5: Generate -->
+<section class="section">
+  <h2>Generate PDF / Reset Form</h2>
+  <div class="action-center">
+    
+    <!-- Restored pdf-grid wrapper here -->
+    <div class="pdf-grid">
+      <div class="doc-row">
+        <div class="doc-info">
+          <b class="doc-title">Noimnation Form</b>
+          <span class="doc-sub">LF4054 (email to POS Benefit: myben@manulife.my )</span>
+        </div>
+        <div class="actions">
+          <button onclick="fillPDF('Nomination and Trustees_LF4056_LF4054_fillable.pdf', 'view')" class="btn-secondary">View</button>
+          <button onclick="fillPDF('Nomination and Trustees_LF4056_LF4054_fillable.pdf', 'download')" class="btn-primary">Download</button>
+        </div>
+      </div>
+    </div> <!-- Close pdf-grid -->
+
+    <div class="reset-container">
+      <button onclick="resetAllData()" class="btn-reset">Reset All Fields & Signatures</button>
+    </div>
+
+  </div> <!-- Close action-center -->
+</section>
+</div><!-- (END) STEP 5: Generate -->
+
+   <!-- NAVIGATION BUTTONS -->
+    <div class="wizard-actions">
+      <button type="button" id="prevBtn" class="ghost" onclick="changeStep(-1)" style="visibility:hidden;">Previous</button>
+      <button type="button" id="nextBtn" onclick="changeStep(1)">Next Step</button>
+    </div>          
+
+          <section class="security">
+            <div class="security-box">
+                <strong>Secured Session Active:</strong> This platform operates on a static, local-injection framework. We do not store, log, or track any personal details or financial credentials on external servers.
+            </div>
+        </section>
+
+        
+</main>
+    
+  <footer class="footer">
+        &copy; 2026 CI Pro Universe Portal. All rights reserved. Built for CI Pro operations.
+    </footer>    
+
+<!-- Signature Modal -->
+<div id="sigModal" class="sig-modal" aria-hidden="true">
+  <div class="box">
+    <h3 id="sigModalTitle">Draw Signature</h3>
+    <!-- Responsive canvas: internal pixels are set in JS for crispness -->
+    <canvas id="sigCanvas"></canvas>
+    <div class="sig-actions">
+      <button id="sigDone" type="button">Done</button>
+      <button id="sigClear" type="button" class="ghost">Clear</button>
+      <button id="sigCancel" type="button" class="secondary">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="saveStatus">Saved</div>
+
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.2.0/dist/signature_pad.umd.min.js"></script>    
+<script>
+/* ---------- CONFIG ---------- */
+const PDF_FILENAME = "Nomination and Trustees_LF4056_LF4054_fillable.pdf";
+const FORM_ID = "Nom";    
+const MAX_NOMINEES = 5;
+
+/* ---------- helpers ---------- */
+function $(id){return document.getElementById(id);}
+function safeSetText(form, name, text){
+  try{ form.getTextField(name).setText(String(text || "")); } catch(e){ /* missing field ok */ }
+}
+function safeCheck(form, name, checked){
+  try{ const cb = form.getCheckBox(name); if (checked) cb.check(); else cb.uncheck(); } catch(e){ /* missing field ok */ }
+}
+
+/* ----------Universal Save indicator ---------- */
+const saveStatusEl = $("saveStatus");
+function showSaveStatus(){
+  saveStatusEl.style.opacity = 1;
+  clearTimeout(saveStatusEl._timer);
+  saveStatusEl._timer = setTimeout(()=> saveStatusEl.style.opacity = 0, 1200);
+}
+function saveElValue(el){
+  if(!el || !el.id) return;
+  if(el.type === 'checkbox' || el.type === 'radio'){
+    localStorage.setItem(el.id, el.checked);
+  } else {
+    localStorage.setItem(el.id, el.value);
+  }
+  showSaveStatus();
+}
+function autoBindSave(el){
+  const saved = localStorage.getItem(el.id);
+  if(saved !== null){
+    if(el.type === 'checkbox' || el.type === 'radio') el.checked = (saved === 'true');
+    else el.value = saved;
+  }
+  el.addEventListener((el.type === 'checkbox' || el.type === 'radio') ? 'change' : 'input', ()=> saveElValue(el));
+}
+
+/* ---------- Universal AutoBind Save + Uppercase ---------- */
+window.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("input, select, textarea").forEach(el => {
+    if (!el.id) return; // skip if no ID
+
+    // Restore + bind saving
+    autoBindSave(el);
+
+    // Auto-uppercase rule (exclude Email)
+    if (el.type === "text" || el.tagName === "TEXTAREA") {
+      if (!el.id.toLowerCase().includes("email")) {
+        el.addEventListener("input", () => {
+          const cursor = el.selectionStart;
+          el.value = el.value.toUpperCase();
+          el.setSelectionRange(cursor, cursor); // keep caret
+          saveElValue(el); // ensure saved after transform
+        });
+      }
+    }
+  });
+});
+
+
+/* ---------- SECTION B: Dynamic Nominees Container ---------- */
+const nomineesContainer = $("nomineesContainer");
+const addNomineeBtn = $("addNominee");
+let nomineeCount = parseInt(localStorage.getItem("nomineeCount")) || 0;
+
+  
+function relationshipOptionsHTML(selected=""){
+  const opts = ["SPOUSE","SON","DAUGHTER","PARENT","GRANDPARENT","SIBLING","FRIEND"];
+  return opts.map(v=> `<option value="${v}" ${v===selected?"selected":""}>${v}</option>`).join("");
+}
+
+function dayOptionsHTML(selected=""){
+  return Array.from({length:31}, (_,i)=> {
+    const v = String(i+1).padStart(2,"0");
+    return `<option value="${v}" ${v===selected?"selected":""}>${v}</option>`;
+  }).join("");
+}
+function monthOptionsHTML(selected=""){
+  return Array.from({length:12}, (_,i)=> {
+    const v = String(i+1).padStart(2,"0");
+    return `<option value="${v}" ${v===selected?"selected":""}>${v}</option>`;
+  }).join("");
+}
+  
+// Create Nominee Entry
+function createNomineeEntry(index){
+  const wrap = document.createElement("div");
+  wrap.className = "nominee";
+  wrap.dataset.index = index;
+  wrap.innerHTML = `
+    <h3><span>Nominee Entry ${index}</span>
+    <button type="button" class="remove-btn" aria-label="Remove nominee">Remove</button></h3>
+    <label>Nominee Name<input type="text" id="Nom_Nominee${index}_Name"></label>
+    <div class="row">
+    <label>Date of Birth</label>
+     <div class="row" style="flex:1">
+        <label style="flex:1">Day
+            <select id="Nom_Nominee${index}_DD"><option value="">-- Day (DD) --</option>${dayOptionsHTML()}</select>
+        </label>
+        <label style="flex:1">Month
+            <select id="Nom_Nominee${index}_MM"><option value="">-- Month (MM) --</option>${monthOptionsHTML()}</select>
+        </label>
+        <label style="flex:1">Year
+            <input type="text" id="Nom_Nominee${index}_YYYY" placeholder="YYYY" maxlength="4">
+        </label>
+    </div>
+  </div>
+    <div class="row" style="flex:1">
+    <label>NRIC/Passport No.
+      <input type="text" id="Nom_Nominee${index}_NRICPassport">
+    </label>
+    <label>Email
+      <input type="text" id="Nom_Nominee${index}_Email">
+    </label>
+    </div>
+    <div class="row" style="flex:1">
+    <label>Mobile No.
+      <input type="text" id="Nom_Nominee${index}_Mobile">
+    </label>
+    <label>Nationality
+      <input type="text" id="Nom_Nominee${index}_Nationality">
+    </label>
+    </div>
+    <label>Relationship to Proposed Life Insured/Insured
+      <select id="Nom_Nominee${index}_Relationship"><option value="">-- CHOOSE --</option>${relationshipOptionsHTML()}</select>
+    </label>
+      <label>Percentage of Share (%)
+      <input type="number" id="Nom_Nominee${index}_Share" min="0" max="100" **step="1"**>
+    </label>
+
+    </label>
+
+    <!-- UI CONDITION 1: Correspondence Address -->
+    <label>
+      <input type="checkbox" id="Nom_Nominee${index}_HasCorres"> Correspondence Address (if different from Proposed Life Insured/Insured)
+    </label>
+    <div class="corres-section" id="Nom_Nominee${index}_CorresWrap" style="display:none">
+      <label>Correspondence Address Line 1
+        <input type="text" id="Nom_Nominee${index}_CorresAdd_Line1">
+      </label>
+      <label>Correspondence Address Line 2
+        <input type="text" id="Nom_Nominee${index}_CorresAdd_Line2">
+      </label>
+      <label>Postcode
+        <input type="text" id="Nom_Nominee${index}_CorresAdd_Postcode">
+      </label>
+      <label>Country
+        <input type="text" id="Nom_Nominee${index}_CorresAdd_Country">
+      </label>
+
+<!-- UI CONDITION 2: Residential Address -->
+      <label>
+        <input type="checkbox" id="Nom_Nominee${index}_HasRes"> Residential Address (if different from Correspondence Address)
+      </label>
+      <div class="res-section" id="Nom_Nominee${index}_ResWrap" style="display:none">
+        <label>Residential Address Line 1
+          <input type="text" id="Nom_Nominee${index}_ResAdd_Line1">
+        </label>
+        <label>Residential Address Line 2
+          <input type="text" id="Nom_Nominee${index}_ResAdd_Line2">
+        </label>
+        <label>Postcode
+          <input type="text" id="Nom_Nominee${index}_ResAdd_Postcode">
+        </label>
+        <label>Country
+          <input type="text" id="Nom_Nominee${index}_ResAdd_Country">
+        </label>
+      </div>
+    </div>
+  `;
+
+  // Auto uppercase for all text inputs (Nominee Container)
+  wrap.querySelectorAll("input[type=text]").forEach(el=>{
+  if(el.id.includes("_Email")) return; // ❌ skip auto-uppercase for Email
+  el.addEventListener("input", ()=>{ 
+    el.value = el.value.toUpperCase(); 
+    saveElValue(el); 
+  });
+});
+
+  // Bind all inputs/selects to save (Nominess Container)
+  wrap.querySelectorAll("input, select").forEach(el=>{
+    autoBindSave(el);
+    const saved = localStorage.getItem(el.id);
+    if(saved!==null){
+      if(el.type==="checkbox") el.checked = saved==="true";
+      else el.value = saved;
+    }
+  });
+
+  // UI condition toggle (Nominee Container - Correspondence and Residential Address)
+  const hasCorres = wrap.querySelector("#Nom_Nominee"+index+"_HasCorres");
+  const corresWrap = wrap.querySelector("#Nom_Nominee"+index+"_CorresWrap");
+  const hasRes = wrap.querySelector("#Nom_Nominee"+index+"_HasRes");
+  const resWrap = wrap.querySelector("#Nom_Nominee"+index+"_ResWrap");
+
+  function updateVisibility(){
+    corresWrap.style.display = hasCorres.checked ? "block" : "none";
+    resWrap.style.display = (hasCorres.checked && hasRes.checked) ? "block" : "none";
+    saveElValue(hasCorres);
+    saveElValue(hasRes);
+  }
+  hasCorres.addEventListener("change", updateVisibility);
+  hasRes.addEventListener("change", updateVisibility);
+
+  // Restore visibility from saved state (Nominee Container)
+  updateVisibility();
+
+  // Remove button (Nominee Container)
+  wrap.querySelector(".remove-btn").addEventListener("click", ()=>{
+    nomineesContainer.removeChild(wrap);
+    nomineeCount = Math.max(0, nomineeCount - 1);
+    addNomineeBtn.disabled = nomineeCount >= MAX_NOMINEES;
+    renumberNominees();
+    showSaveStatus();
+  });
+
+  return wrap;
+}
+
+// ADD Nominee Entry (Nominee Container)
+function addNominee(){
+  if(nomineeCount >= MAX_NOMINEES) return;
+  nomineeCount++;
+  const node = createNomineeEntry(nomineeCount);
+  nomineesContainer.appendChild(node);
+  addNomineeBtn.disabled = nomineeCount >= MAX_NOMINEES;
+  localStorage.setItem("nomineeCount", nomineeCount);
+  showSaveStatus();
+}
+
+// RENUMBER (Nominee Container)
+function renumberNominees(){
+  const cards = Array.from(nomineesContainer.querySelectorAll(".nominee"));
+  nomineeCount = cards.length;
+  localStorage.setItem("nomineeCount", nomineeCount);
+}
+
+// INIT (Nominee Container)
+addNomineeBtn.addEventListener("click", addNominee);
+
+
+// Restore saved nominees (Nominee Container)
+// ---------- Nominee Initialization ----------
+if (nomineeCount === 0) {
+  // Always start with Nominee 1
+  nomineeCount = 1;
+  localStorage.setItem("nomineeCount", nomineeCount);
+  nomineesContainer.appendChild(createNomineeEntry(1));
+} else {
+  // Restore all saved nominees 1..nomineeCount
+  for (let i = 1; i <= nomineeCount; i++) {
+    nomineesContainer.appendChild(createNomineeEntry(i));
+  }
+}
+
+addNomineeBtn.disabled = nomineeCount >= MAX_NOMINEES;
+
+// AUTO FILL INSURED NAME
+document.getElementById('same_as_insured').addEventListener('change', function() {
+    const insuredName = document.getElementById('Nom_InsuredName');
+    const poName = document.getElementById('Nom_Nominee_PolicyOwner_Name');
+
+    if (this.checked) {
+        poName.value = insuredName.value;
+        poName.readOnly = true;
+    } else {
+        poName.value = "";
+        poName.readOnly = false;
+    }
+
+    // Force the persistence script to save the changes (even the cleared ones)
+    poName.dispatchEvent(new Event('input', { bubbles: true }));
+});
+
+/* ---------- Signature Names Display ---------- */
+document.addEventListener("DOMContentLoaded", () => {
+  const fieldMap = {
+    "Nom_Nominee_PolicyOwner_Name": "Nom_Sign_PO_Name_Display",
+    "Nom_Nominee_Witness_Name": "Nom_Sign_Witness_Name_Display",
+    "Nom_Nominee_Trustee_Name": "Nom_Sign_Trustee_Name_Display",
+  };
+
+  function updateDisplay(storageKey, displayId, directValue = null) {
+    const displayEl = document.getElementById(displayId);
+    if (!displayEl) return;
+
+    const sourceInput = document.getElementById(storageKey);
+    
+    // Priority:
+    // 1. Direct typed value (if from live typing event)
+    // 2. localStorage value
+    // 3. Current input DOM value
+    const savedInStorage = localStorage.getItem(storageKey);
+    const inputVal = sourceInput ? sourceInput.value : "";
+    
+    const value = (directValue !== null) 
+      ? directValue 
+      : (savedInStorage || inputVal);
+
+    displayEl.textContent = value ? value.toUpperCase() : "-";
+  }
+
+  function refreshAllDisplays() {
+    Object.entries(fieldMap).forEach(([storageKey, displayId]) => {
+      updateDisplay(storageKey, displayId);
+    });
+  }
+
+  // Bind live typing listeners to inputs
+  Object.entries(fieldMap).forEach(([storageKey, displayId]) => {
+    const sourceInput = document.getElementById(storageKey);
+    if (sourceInput) {
+      sourceInput.addEventListener("input", (e) => {
+        updateDisplay(storageKey, displayId, e.target.value);
+      });
+      // Also listen for change/restore events
+      sourceInput.addEventListener("change", () => {
+        updateDisplay(storageKey, displayId);
+      });
+    }
+  });
+
+  // 1. Immediate update
+  refreshAllDisplays();
+
+  // 2. Delayed update (wait 100ms for autoBindSave / restoration script to finish putting localStorage values into the DOM inputs)
+  setTimeout(refreshAllDisplays, 100);
+});    
+
+/* ---------- Date Set Today Button ---------- */  
+function setSignedDateToday() {
+  const now = new Date();
+
+  // 1. Format Day (e.g., 5 -> "05")
+  const dayStr = String(now.getDate()).padStart(2, '0');
+
+  // 2. Format Month string matching select options
+  const monthNames = [
+    "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
+    "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"
+  ];
+  const monthStr = monthNames[now.getMonth()];
+
+  // 3. Format Year (e.g., "2026")
+  const yearStr = String(now.getFullYear());
+
+  // 4. Target elements
+  const daySelect = document.getElementById('Nom_Nominee_SignDay');
+  const monthSelect = document.getElementById('Nom_Nominee_SignMonth');
+  const yearSelect = document.getElementById('Nom_Nominee_SignYear');
+
+  if (daySelect && monthSelect && yearSelect) {
+    // Set values
+    daySelect.value = dayStr;
+    monthSelect.value = monthStr;
+    yearSelect.value = yearStr;
+
+    // Dispatch change event to trigger local storage auto-save listeners if present
+    daySelect.dispatchEvent(new Event('change', { bubbles: true }));
+    monthSelect.dispatchEvent(new Event('change', { bubbles: true }));
+    yearSelect.dispatchEvent(new Event('change', { bubbles: true }));
+
+    // Explicitly write to localStorage if you store form fields by ID directly
+    saveToLocalStorage('Nom_Nominee_SignDay', dayStr);
+    saveToLocalStorage('Nom_Nominee_SignMonth', monthStr);
+    saveToLocalStorage('Nom_Nominee_SignYear', yearStr);
+  }
+}
+
+// Helper function for local storage persistence
+function saveToLocalStorage(id, value) {
+  try {
+    // If you use a single object key for form data, adapt this accordingly
+    localStorage.setItem(id, value);
+    
+    // Optional: trigger your save indicator toast if you have one
+    const saveStatus = document.getElementById('saveStatus');
+    if (saveStatus) {
+      saveStatus.style.opacity = '1';
+      setTimeout(() => { saveStatus.style.opacity = '0'; }, 1500);
+    }
+  } catch (e) {
+    console.error('Failed to save to localStorage:', e);
+  }
+}
+
+/* ---------- Signature Engine ---------- */
+let sigTarget = null;
+const sigModal = $("sigModal");
+const sigCanvas = $("sigCanvas");
+const sigCtx = sigCanvas ? sigCanvas.getContext("2d") : null;
+
+// Initialize SignaturePad
+const signaturePad = new SignaturePad(sigCanvas, {
+  minWidth: 0.7,
+  maxWidth: 2.5,
+  penColor: "black",
+  backgroundColor: "rgba(0,0,0,0)"
+});
+
+function resizeCanvas() {
+  if (!sigCanvas) return;
+  const ratio = Math.max(window.devicePixelRatio || 1, 1);
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "Nom";
+  const storageKey = sigTarget ? `sig_${formId}_${sigTarget}` : null;
+  const savedFromStorage = storageKey ? localStorage.getItem(storageKey) : null;
+
+  sigCanvas.width = sigCanvas.offsetWidth * ratio;
+  sigCanvas.height = sigCanvas.offsetHeight * ratio;
+  sigCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
+
+  signaturePad.clear();
+
+  if (savedFromStorage) {
+    const img = new Image();
+    img.onload = () => sigCtx.drawImage(img, 0, 0, sigCanvas.offsetWidth, sigCanvas.offsetHeight);
+    img.src = savedFromStorage;
+  }
+}
+
+function openSig({ role, title }) {
+  sigTarget = role;
+  if ($("sigModalTitle")) $("sigModalTitle").textContent = title || `Sign: ${role}`;
+  
+  if (sigModal) {
+    sigModal.style.display = "block";
+    sigModal.setAttribute("aria-hidden", "false");
+  }
+  
+  requestAnimationFrame(() => {
+    resizeCanvas();
+  });
+}
+
+function closeSigModal() {
+  if (sigModal) {
+    sigModal.style.display = "none";
+    sigModal.setAttribute("aria-hidden", "true");
+  }
+  sigTarget = null;
+}
+
+// Modal Action Handlers
+$("sigDone")?.addEventListener("click", () => {
+  if (!sigTarget || signaturePad.isEmpty()) return;
+
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "Nom";
+  const dataURL = sigCanvas.toDataURL("image/png");
+  
+  localStorage.setItem(`sig_${formId}_${sigTarget}`, dataURL);
+  
+  const block = document.querySelector(`[data-sig-role="${sigTarget}"]`);
+  const previewDiv = block?.querySelector("[data-sig-preview]");
+  if (previewDiv) {
+    previewDiv.innerHTML = `<img src="${dataURL}" style="max-height:100%; width:auto; pointer-events:none;" alt="Signature ${sigTarget}">`;
+  }
+  closeSigModal();
+});
+
+$("sigClear")?.addEventListener("click", () => signaturePad.clear());
+$("sigCancel")?.addEventListener("click", closeSigModal);
+window.addEventListener("resize", resizeCanvas);
+
+/* ---------- Initialize Signature Fields ---------- */
+function initSignatureFields() {
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "Nom";
+
+  document.querySelectorAll("[data-sig-role]").forEach((block) => {
+    const role = block.dataset.sigRole;
+    const title = block.dataset.sigTitle || `Sign: ${role}`;
+    const previewEl = block.querySelector("[data-sig-preview]");
+    const clearBtn = block.querySelector("[data-sig-clear]");
+    const defaultText = `<span>Tap to Sign (${role.charAt(0).toUpperCase() + role.slice(1)})</span>`;
+
+    if (previewEl) {
+      previewEl.style.cursor = "pointer";
+      previewEl.addEventListener("click", (e) => {
+        e.preventDefault();
+        openSig({ role, title });
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        localStorage.removeItem(`sig_${formId}_${role}`);
+        if (previewEl) previewEl.innerHTML = defaultText;
+      });
+    }
+
+    const saved = localStorage.getItem(`sig_${formId}_${role}`) || localStorage.getItem(`sig_${role}`);
+    if (saved && previewEl) {
+      previewEl.innerHTML = `<img src="${saved}" style="max-height:100%; width:auto; pointer-events:none;" alt="Signature ${role}">`;
+    }
+  });
+}
+
+/* ---------- PDF Embedding Engine ---------- */
+async function embedSignatureToPdf(pdfDoc, pageIndex, options) {
+  const { role, x, y, factor = 0.40 } = options;
+
+  const formId = typeof FORM_ID !== "undefined" ? FORM_ID : "Nom";
+  const primaryKey = `sig_${formId}_${role}`;
+  
+  let sigDataUri = localStorage.getItem(primaryKey) 
+                || localStorage.getItem(`sig_${role}`) 
+                || localStorage.getItem(role);
+
+  if (!sigDataUri || !sigDataUri.startsWith("data:image/png")) {
+    console.warn(`No valid PNG signature found for role: ${role} (key tried: ${primaryKey})`);
+    return;
+  }
+
+  try {
+    const img = await pdfDoc.embedPng(sigDataUri);
+    const originalSize = img.size();
+
+    const baseWidth = 250;
+    const aspectRatio = originalSize.width / originalSize.height;
+    const renderWidth = baseWidth * factor;
+    const renderHeight = (baseWidth / aspectRatio) * factor;
+
+    const pages = pdfDoc.getPages();
+    const targetPage = pages[pageIndex];
+
+    if (targetPage) {
+      targetPage.drawImage(img, {
+        x: x,
+        y: y,
+        width: renderWidth,
+        height: renderHeight
+      });
+    } else {
+      console.error(`Page index ${pageIndex} does not exist in the PDF template.`);
+    }
+  } catch (err) {
+    console.error(`Error embedding signature for role ${role}:`, err);
+  }
+}
+
+/* ---------- AUTO INITIALIZE BOTH ON LOAD ---------- */
+function initApp() {
+  if (typeof loadFromLocalStorage === "function") {
+    loadFromLocalStorage();
+  }
+  if (typeof initSignatureFields === "function") {
+    initSignatureFields();
+  }
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initApp);
+} else {
+  initApp();
+}
+/* ---------- (END) Signature Engine ---------- */    
+
+
+/* ---------- Generate PDF ---------- */
+async function fillPDF(templateFileName, action = 'download') {
+  // Grab action buttons to disable them during generation
+  const actionButtons = document.querySelectorAll('.actions button');
+  actionButtons.forEach(btn => btn.disabled = true);
+
+  // Helper function to safely fetch input DOM values without crashing on missing elements
+  const getValue = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.value : "";
+  };
+
+  const getChecked = (id) => {
+    const el = document.getElementById(id);
+    return el ? el.checked : false;
+  };
+
+  try {
+    // 1. Fetch template PDF
+    const response = await fetch(templateFileName);
+    if (!response.ok) {
+      throw new Error(`Failed to load template file: ${templateFileName}`);
+    }
+    const existingPdfBytes = await response.arrayBuffer();
+
+    // 2. Load PDF document & get interactive form
+    const pdfDoc = await PDFLib.PDFDocument.load(existingPdfBytes);
+    const form = pdfDoc.getForm(); // <-- FIXED: Form initialization added
+
+   // Section A - Policy Details FillPDF
+  safeSetText(form, "Nom_PolicyNumber", $("Nom_PolicyNumber").value);
+  safeSetText(form, "Nom_InsuredName", $("Nom_InsuredName").value);
+
+  safeCheck(form, "Nom_MaritalStatus_Single", $("Nom_MaritalStatus_Single").checked);
+  safeCheck(form, "Nom_MaritalStatus_Married", $("Nom_MaritalStatus_Married").checked);
+  safeCheck(form, "Nom_MaritalStatus_Widowed", $("Nom_MaritalStatus_Widowed").checked);
+  safeCheck(form, "Nom_MaritalStatus_Divorced", $("Nom_MaritalStatus_Divorced").checked);
+
+  safeCheck(form, "Nom_Religion_Muslim", $("Nom_Religion_Muslim").checked);
+  safeCheck(form, "Nom_Religion_NonMuslim", $("Nom_Religion_NonMuslim").checked);
+
+  safeCheck(form, "Nom_MaritalStatus_Single", $("Nom_MaritalStatus_Single").checked);
+  safeCheck(form, "Nom_MaritalStatus_Married", $("Nom_MaritalStatus_Married").checked);
+  safeCheck(form, "Nom_MaritalStatus_Widowed", $("Nom_MaritalStatus_Widowed").checked);
+  safeCheck(form, "Nom_MaritalStatus_Divorced", $("Nom_MaritalStatus_Divorced").checked);
+
+  safeCheck(form, "Nom_Religion_Muslim", $("Nom_Religion_Muslim").checked);
+  safeCheck(form, "Nom_Religion_NonMuslim", $("Nom_Religion_NonMuslim").checked);
+    
+    // Section B - Nominee Container FillPDF
+  const nomineesContainer = document.getElementById("nomineesContainer");
+  const nominees = nomineesContainer.querySelectorAll(".nominee");
+
+  nominees.forEach(n => {
+  const idx = n.dataset.index; // example: "1", "2"
+  
+  // Nominee Container - Now read all fields for this nominee
+  const nameVal = n.querySelector(`#Nom_Nominee${idx}_Name`)?.value || "";
+  const ddVal   = n.querySelector(`#Nom_Nominee${idx}_DD`)?.value || "";
+  const mmVal   = n.querySelector(`#Nom_Nominee${idx}_MM`)?.value || "";
+  const yyyyVal = n.querySelector(`#Nom_Nominee${idx}_YYYY`)?.value || "";
+  const nricVal = n.querySelector(`#Nom_Nominee${idx}_NRICPassport`)?.value || "";
+  const emailVal = n.querySelector(`#Nom_Nominee${idx}_Email`)?.value || "";
+  const mobileVal = n.querySelector(`#Nom_Nominee${idx}_Mobile`)?.value || "";
+  const nationalityVal = n.querySelector(`#Nom_Nominee${idx}_Nationality`)?.value || "";
+  const relationVal = n.querySelector(`#Nom_Nominee${idx}_Relationship`)?.value || "";
+  const shareVal = n.querySelector(`#Nom_Nominee${idx}_Share`)?.value || "";
+
+  const corres1 = n.querySelector(`#Nom_Nominee${idx}_CorresAdd_Line1`)?.value || "";
+  const corres2 = n.querySelector(`#Nom_Nominee${idx}_CorresAdd_Line2`)?.value || "";
+  const corresPost = n.querySelector(`#Nom_Nominee${idx}_CorresAdd_Postcode`)?.value || "";
+  const corresCountry = n.querySelector(`#Nom_Nominee${idx}_CorresAdd_Country`)?.value || "";
+
+  const res1 = n.querySelector(`#Nom_Nominee${idx}_ResAdd_Line1`)?.value || "";
+  const res2 = n.querySelector(`#Nom_Nominee${idx}_ResAdd_Line2`)?.value || "";
+  const resPost = n.querySelector(`#Nom_Nominee${idx}_ResAdd_Postcode`)?.value || "";
+  const resCountry = n.querySelector(`#Nom_Nominee${idx}_ResAdd_Country`)?.value || "";
+
+  // Nominee Container - Push into PDF fields
+  safeSetText(form, `Nom_Nominee${idx}_Name`, nameVal);
+  safeSetText(form, `Nom_Nominee${idx}_DD`, ddVal);
+  safeSetText(form, `Nom_Nominee${idx}_MM`, mmVal);
+  safeSetText(form, `Nom_Nominee${idx}_YYYY`, yyyyVal);
+  safeSetText(form, `Nom_Nominee${idx}_NRICPassport`, nricVal);
+  safeSetText(form, `Nom_Nominee${idx}_Email`, emailVal);
+  safeSetText(form, `Nom_Nominee${idx}_Mobile`, mobileVal);
+  safeSetText(form, `Nom_Nominee${idx}_Nationality`, nationalityVal);
+  safeSetText(form, `Nom_Nominee${idx}_Relationship`, relationVal);
+  safeSetText(form, `Nom_Nominee${idx}_Share`, shareVal);
+
+  safeSetText(form, `Nom_Nominee${idx}_CorresAdd_Line1`, corres1);
+  safeSetText(form, `Nom_Nominee${idx}_CorresAdd_Line2`, corres2);
+  safeSetText(form, `Nom_Nominee${idx}_CorresAdd_Postcode`, corresPost);
+  safeSetText(form, `Nom_Nominee${idx}_CorresAdd_Country`, corresCountry);
+
+  safeSetText(form, `Nom_Nominee${idx}_ResAdd_Line1`, res1);
+  safeSetText(form, `Nom_Nominee${idx}_ResAdd_Line2`, res2);
+  safeSetText(form, `Nom_Nominee${idx}_ResAdd_Postcode`, resPost);
+  safeSetText(form, `Nom_Nominee${idx}_ResAdd_Country`, resCountry);
+  });
+
+
+  // Section C - Signing Details - FillPDF 
+  safeSetText(form, "Nom_Nominee_SignState", $("Nom_Nominee_SignState").value);
+  safeSetText(form, "Nom_Nominee_SignDay", $("Nom_Nominee_SignDay").value);
+  safeSetText(form, "Nom_Nominee_SignMonth", $("Nom_Nominee_SignMonth").value);
+  safeSetText(form, "Nom_Nominee_SignYear", $("Nom_Nominee_SignYear").value);
+
+  safeSetText(form, "Nom_Nominee_PolicyOwner_Name", $("Nom_Nominee_PolicyOwner_Name").value);
+  safeSetText(form, "Nom_Nominee_PolicyOwner_NRIC", $("Nom_Nominee_PolicyOwner_NRIC").value);
+  safeSetText(form, "Nom_Nominee_Trustee_Name", $("Nom_Nominee_Trustee_Name").value);
+  safeSetText(form, "Nom_Nominee_Trustee_NIRC", $("Nom_Nominee_Trustee_NIRC").value);
+
+  safeSetText(form, "Nom_Nominee_Witness_Name", $("Nom_Nominee_Witness_Name").value);
+  safeSetText(form, "Nom_Nominee_Witness_NIRC", $("Nom_Nominee_Witness_NIRC").value);
+  safeSetText(form, "Nom_Nominee_Witness_Mobile", $("Nom_Nominee_Witness_Mobile").value);
+
+
+   // Embed Signatures (Note: 0-indexed page numbering)
+    // For Page 1 use 0, Page 2 use 1, Page 3 use 2
+    const targetPageIndex = 3; // Adjust this index to match the target page in your PDF template
+
+    await embedSignatureToPdf(pdfDoc, targetPageIndex, { role: "owner",   x: 50,  y: 240, factor: 0.50 });
+    await embedSignatureToPdf(pdfDoc, targetPageIndex, { role: "trustee", x: 240, y: 240, factor: 0.50 });
+    await embedSignatureToPdf(pdfDoc, targetPageIndex, { role: "witness", x: 420, y: 240, factor: 0.50 });
+    
+    // Flatten form fields before saving
+    //form.flatten();
+    
+    const pdfBytes = await pdfDoc.save();
+    const blob = new Blob([pdfBytes], { type: "application/pdf" });
+    const url = URL.createObjectURL(blob);
+
+    // 4. Construct output filename with policy number fallback
+    const policyVal = getValue("Nom_PolicyNumber");
+    let policyNum = "NEW";
+
+    if (policyVal.trim() !== "") {
+      policyNum = policyVal.trim().replace(/[^a-z0-9]/gi, '_');
+    } else {
+      const savedPolicy = localStorage.getItem("Nom_PolicyNumber");
+      if (savedPolicy && savedPolicy.trim() !== "") {
+        policyNum = savedPolicy.trim().replace(/[^a-z0-9]/gi, '_');
+      }
+    }
+
+    const finalFileName = `${policyNum}_Nomination.pdf`;
+
+    // 5. Execute action (View in new tab OR Force Download)
+    if (action === 'view') {
+      window.open(url, '_blank');
+    } else {
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = finalFileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    }
+
+    // 6. Clean up Blob URL memory leak after 5 seconds
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+
+  } catch (err) {
+    console.error("Critical PDF Error:", err);
+    alert("PDF generation failed: " + (err.message || err));
+  } finally {
+    // Re-enable action buttons
+    actionButtons.forEach(btn => btn.disabled = false);
+  }
+}
+
+/* ---------- RESET ALL DATA function ---------- */
+function resetAllData() {
+  if (!confirm("Are you sure you want to reset the form? All saved data will be cleared.")) {
+    return;
+  }
+
+  // 1) Clear ALL saved keys that belong to this form
+  //    (Everything starting with "Nom_" plus legacy signature keys)
+  const keys = Object.keys(localStorage);
+  keys.forEach(k => {
+    if (k.startsWith("Nom_")) localStorage.removeItem(k);
+  });
+  // Legacy sig keys (if you still use these)
+  ["sig_owner","sig_witness","sig_trustee"].forEach(k => localStorage.removeItem(k));
+
+  // 2) Clear the live UI values for Section A/E (inputs that remain in DOM)
+  document.querySelectorAll("input, select, textarea").forEach(el => {
+    if (!el.id) return;
+    if (el.type === "checkbox" || el.type === "radio") el.checked = false;
+    else el.value = "";
+  });
+
+  // 3) Rebuild Nominees UI to exactly ONE card (Nominee 1)
+  nomineesContainer.innerHTML = "";
+  nomineeCount = 1;
+  localStorage.setItem("nomineeCount", 1);
+  nomineesContainer.appendChild(createNomineeEntry(1));
+  addNomineeBtn.disabled = false;
+
+  // 4) Reset Signature Previews
+  document.querySelectorAll("[data-sig-role]").forEach(block => {
+    const role = block.dataset.sigRole;
+    const previewEl = block.querySelector("[data-sig-preview]");
+    if (previewEl) {
+      previewEl.innerHTML = `<span>Tap to Sign (${role.charAt(0).toUpperCase() + role.slice(1)})</span>`;
+    }
+  });
+
+  if (typeof showSaveStatus === "function") showSaveStatus();
+}
+
+/* ---------- WIZARD TRACKER LOGIC ---------- */
+const steps = document.querySelectorAll(".wizard-step");
+const indicatorSteps = document.querySelectorAll(".step");
+const nextBtn = document.getElementById("nextBtn");
+const prevBtn = document.getElementById("prevBtn");
+
+const savedStep = parseInt(localStorage.getItem("wizardCurrentStep"), 10);
+let currentStep = (!isNaN(savedStep) && savedStep >= 0 && savedStep < steps.length) ? savedStep : 0;
+
+indicatorSteps.forEach((stepCircle, index) => {
+  stepCircle.addEventListener("click", () => navigateTo(index));
+});
+
+function navigateTo(index) {
+  if (steps.length === 0) return;
+  steps.forEach(step => step.classList.remove("active"));
+  indicatorSteps.forEach(ind => ind.classList.remove("active"));
+
+  currentStep = index;
+  localStorage.setItem("wizardCurrentStep", currentStep);
+
+  if (steps[currentStep]) steps[currentStep].classList.add("active");
+  if (indicatorSteps[currentStep]) indicatorSteps[currentStep].classList.add("active");
+
+  if (prevBtn) prevBtn.style.visibility = (currentStep === 0) ? "hidden" : "visible";
+
+  if (nextBtn) {
+    if (currentStep === steps.length - 1) {
+      nextBtn.style.display = "none";
+    } else {
+      nextBtn.style.display = "block";
+      nextBtn.innerText = "Next Step";
+    }
+  }
+
+  const mainContent = document.querySelector('main');
+  if (mainContent) mainContent.scrollIntoView({ behavior: 'smooth' });
+}
+
+function changeStep(n) {
+  let newStep = currentStep + n;
+  if (newStep >= 0 && newStep < steps.length) {
+    navigateTo(newStep);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  navigateTo(currentStep);
+});
+/* ----------(END) WIZARD TRACKER LOGIC ---------- */
+
+
+// iOS-Style Back Navigation Interceptor
+const backToMainLink = document.getElementById("backToMainLink");
+if (backToMainLink) {
+    backToMainLink.addEventListener("click", function(e) {
+        e.preventDefault(); // Always intercept to control the navigation flow cleanly
+        
+        // If the browser has history of a previous page within your system, pop back to it natively
+        if (document.referrer && document.referrer.includes(window.location.hostname)) {
+            window.history.back();
+        } else {
+            // Secure Fallback: If they opened the form directly in a new tab
+            window.location.href = "dashboard.html";
+        }
+    });
+}
+
+    
+</script>
+     <!-- Interactive Script for Mobile Navigation Layout Toggle -->
+    <script>
+        function toggleMobileMenu() {
+            document.getElementById('navMenu').classList.toggle('show');
+        }
+    </script>      
+
+
+    
+</body>
+</html>
